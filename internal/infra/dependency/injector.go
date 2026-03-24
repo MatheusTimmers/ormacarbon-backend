@@ -24,13 +24,9 @@ var injectorInit sync.Once
 var instance *injector
 
 func Injector() *injector {
-	if instance == nil {
-		injectorInit.Do(
-			func() {
-				instance = &injector{}
-			},
-		)
-	}
+	injectorInit.Do(func() {
+		instance = &injector{}
+	})
 	return instance
 }
 

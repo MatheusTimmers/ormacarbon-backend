@@ -72,7 +72,7 @@ func (r *gormUserRepository) FindInviterByInviteCode(inviteCode string) (*models
 
 func (r *gormUserRepository) GetTopUsers() ([]models.User, int, error) {
 	var users []models.User
-	err := r.db.Select("name", "email", "phone", "points").Order("points DESC").Limit(10).Find(&users).Error
+	err := r.db.Select("name", "email", "phone", "points", "invite_code").Order("points DESC").Limit(10).Find(&users).Error
 	if err != nil {
 		return nil, 0, err
 	}

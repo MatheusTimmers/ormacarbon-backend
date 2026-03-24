@@ -4,6 +4,7 @@ import (
 	"time"
 
 	appErr "github.com/MatheusTimmers/backend-test/pkg/errors"
+	"github.com/MatheusTimmers/backend-test/internal/infra/config"
 
 	"github.com/MatheusTimmers/backend-test/internal/application/usecase/user"
 	"github.com/MatheusTimmers/backend-test/internal/interface/http/handlers"
@@ -27,12 +28,21 @@ func RegisterRoutes(app *fiber.App, userService user.UserService) {
 		},
 	}))
 
-
 	app.Use(cors.New(cors.Config{
 		AllowOrigins: "http://localhost:5173",
 	}))
 
 	app.Post("/register", handler.Register)
 	app.Get("/ranking", handler.Ranking)
-	app.Post("/notify-winners", handler.NotifyWinners)
+	app.Post("/notify-winners", adminOnly, handler.NotifyWinners)
+}
+
+func adminOnly(c *fiber.Ctx) error {
+	token := c.Get("X-Admin-Token")
+	if token == "" || token != config.Config().Application.AdminToken {
+		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
+			"error": "unauthorized",
+		})
+	}
+	return c.Next()
 }

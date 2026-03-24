@@ -2,11 +2,21 @@ package email
 
 import (
 	"bytes"
+	_ "embed"
 	"html/template"
 
 	"github.com/MatheusTimmers/backend-test/internal/application/usecase"
 	"github.com/MatheusTimmers/backend-test/pkg/logger"
 )
+
+//go:embed templates/new_user.html
+var newUserTemplate string
+
+//go:embed templates/new_point.html
+var newPointTemplate string
+
+//go:embed templates/winner.html
+var winnerTemplate string
 
 type templateData struct {
 	Name       string
@@ -14,26 +24,26 @@ type templateData struct {
 }
 
 func getEmailContent(t usecase.EmailType, name, inviteCode string) (string, string) {
-	var tplName string
+	var raw string
 	var subject string
 
 	switch t {
 	case usecase.NewPoint:
 		subject = "Você ganhou um ponto!"
-		tplName = "new_point.html"
+		raw = newPointTemplate
 	case usecase.Winner:
 		subject = "Você está no Top 10!"
-		tplName = "winner.html"
+		raw = winnerTemplate
 	case usecase.NewUser:
 		subject = "Bem-vindo à nossa competição"
-		tplName = "new_user.html"
+		raw = newUserTemplate
 	default:
 		return "Mensagem", "Tipo de e-mail não reconhecido."
 	}
 
-	tmpl, err := template.ParseFiles("internal/infra/email/templates/" + tplName)
+	tmpl, err := template.New("email").Parse(raw)
 	if err != nil {
-		logger.Log().Error("erro to parse template", err)
+		logger.Log().Errorf("erro ao parsear template: %v", err)
 		return subject, "Erro ao carregar template."
 	}
 
@@ -41,6 +51,7 @@ func getEmailContent(t usecase.EmailType, name, inviteCode string) (string, stri
 
 	var buf bytes.Buffer
 	if err := tmpl.Execute(&buf, data); err != nil {
+		logger.Log().Errorf("erro ao executar template: %v", err)
 		return subject, "Erro ao processar template."
 	}
 

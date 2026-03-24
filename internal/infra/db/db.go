@@ -14,14 +14,9 @@ var dbConnOnce sync.Once
 var dbConn *gorm.DB
 
 func Db() *gorm.DB {
-	if dbConn == nil {
-		dbConnOnce.Do(
-			func() {
-				dbConn = openDbConnection()
-			},
-		)
-	}
-
+	dbConnOnce.Do(func() {
+		dbConn = openDbConnection()
+	})
 	return dbConn
 }
 

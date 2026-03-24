@@ -40,3 +40,5 @@ Thumbs.db
 ehthumbs.db
 Desktop.ini
 sendgrid.env
+env.env
+*.env
